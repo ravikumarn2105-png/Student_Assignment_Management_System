@@ -1,7 +1,8 @@
 {
-  "name": "node-starter",
+  "name": "sams",
   "private": true,
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "echo 'No build step needed for Flask app'",
+    "start": "python3 app.py"
   }
 }
