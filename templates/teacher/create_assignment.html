@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Create Assignment{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Create Assignment</h1>
+    <a href="{{ url_for('teacher_assignments') }}" class="btn btn-secondary">Back</a>
+</div>
+
+<form class="card form-card" method="POST" action="{{ url_for('teacher_create_assignment') }}" enctype="multipart/form-data">
+    <div class="form-group">
+        <label>Title</label>
+        <input type="text" name="title" required placeholder="Assignment title">
+    </div>
+    <div class="form-group">
+        <label>Course</label>
+        <select name="course_id" required>
+            <option value="">Select course...</option>
+            {% for c in courses %}
+            <option value="{{ c.id }}">{{ c.name }}</option>
+            {% endfor %}
+        </select>
+        {% if not courses %}
+        <p class="form-hint">You have no courses assigned. Ask an admin to assign you to a course first.</p>
+        {% endif %}
+    </div>
+    <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" rows="4" placeholder="Assignment description and instructions"></textarea>
+    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <label>Max Marks</label>
+            <input type="number" name="max_marks" value="100" min="1" step="0.5">
+        </div>
+        <div class="form-group">
+            <label>Due Date</label>
+            <input type="date" name="due_date">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>Question Paper (file upload)</label>
+        <input type="file" name="file" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.zip,.rar">
+        <p class="form-hint">Supported: PDF, DOC, DOCX, TXT, PNG, JPG, ZIP, RAR</p>
+    </div>
+    <button type="submit" class="btn btn-primary">Create Assignment</button>
+</form>
+{% endblock %}

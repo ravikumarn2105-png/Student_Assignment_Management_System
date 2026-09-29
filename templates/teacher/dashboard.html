@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Teacher Dashboard</h1>
+    <span class="auto-refresh-badge" title="Auto-refreshes every 30 seconds">
+        <span class="refresh-dot"></span> Auto-refresh
+    </span>
+</div>
+
+<div class="stats-grid" id="stats-grid">
+    <div class="stat-card stat-blue">
+        <div class="stat-icon">C</div>
+        <div class="stat-value" data-stat="courses">{{ stats.courses }}</div>
+        <div class="stat-label">My Courses</div>
+    </div>
+    <div class="stat-card stat-purple">
+        <div class="stat-icon">A</div>
+        <div class="stat-value" data-stat="assignments">{{ stats.assignments }}</div>
+        <div class="stat-label">Assignments</div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-icon">S</div>
+        <div class="stat-value" data-stat="submissions">{{ stats.submissions }}</div>
+        <div class="stat-label">Submissions</div>
+    </div>
+    <div class="stat-card stat-amber">
+        <div class="stat-icon">!</div>
+        <div class="stat-value" data-stat="pending_eval">{{ stats.pending_eval }}</div>
+        <div class="stat-label">Pending Evaluation</div>
+    </div>
+</div>
+
+<div class="section">
+    <h2>Recent Submissions</h2>
+    <div class="table-wrapper card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Assignment</th>
+                    <th>Submitted</th>
+                    <th>Due Date</th>
+                    <th>Max Marks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in recent %}
+                <tr>
+                    <td>{{ s.student_name }}</td>
+                    <td>{{ s.assignment_title }}</td>
+                    <td>{{ s.submitted_at|fmt_date }}</td>
+                    <td>{{ s.due_date|fmt_date }}</td>
+                    <td>{{ s.max_marks }}</td>
+                </tr>
+                {% endfor %}
+                {% if not recent %}
+                <tr><td colspan="5" class="text-center text-muted">No submissions yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="quick-actions">
+    <a href="{{ url_for('teacher_assignments') }}" class="btn btn-primary">View All Assignments</a>
+    <a href="{{ url_for('teacher_create_assignment') }}" class="btn btn-secondary">Create New Assignment</a>
+</div>
+{% endblock %}

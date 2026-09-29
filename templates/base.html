@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SAMS{% endblock %} &mdash; Student Assignment Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+{% if current_user.is_authenticated %}
+<nav class="navbar">
+    <div class="nav-brand">
+        <a href="{{ url_for('index') }}">
+            <span class="nav-logo">SAMS</span>
+        </a>
+    </div>
+    <div class="nav-links">
+        {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_users') }}">Users</a>
+            <a href="{{ url_for('admin_courses') }}">Courses</a>
+            <a href="{{ url_for('admin_enrollments') }}">Enrollments</a>
+        {% elif current_user.role == 'teacher' %}
+            <a href="{{ url_for('teacher_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('teacher_assignments') }}">Assignments</a>
+        {% elif current_user.role == 'student' %}
+            <a href="{{ url_for('student_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('student_assignments') }}">Assignments</a>
+        {% endif %}
+    </div>
+    <div class="nav-user">
+        <div class="nav-user-info">
+            <span class="nav-user-name">{{ current_user.full_name }}</span>
+            <span class="nav-user-role">{{ current_user.role|capitalize }}</span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+    </div>
+</nav>
+{% endif %}
+
+<main class="content">
+    {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

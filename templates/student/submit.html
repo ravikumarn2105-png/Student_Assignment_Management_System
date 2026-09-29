@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Submit Assignment{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Submit: {{ assignment.title }}</h1>
+    <a href="{{ url_for('student_assignments') }}" class="btn btn-secondary">Back</a>
+</div>
+
+{% if existing %}
+<div class="card info-card">
+    <p>You have already submitted this assignment.</p>
+    <a href="{{ url_for('serve_upload', filename=existing.file_path) }}" target="_blank" class="btn btn-secondary">View Your Submission</a>
+</div>
+{% else %}
+<div class="card info-card">
+    <div class="info-row"><strong>Course:</strong> <span>—</span></div>
+    <div class="info-row"><strong>Max Marks:</strong> <span>{{ assignment.max_marks }}</span></div>
+    <div class="info-row"><strong>Due Date:</strong> <span>{{ assignment.due_date|fmt_date }}</span></div>
+    <div class="info-row"><strong>Description:</strong> <span>{{ assignment.description or '—' }}</span></div>
+    {% if assignment.file_path %}
+    <div class="info-row"><strong>Question Paper:</strong>
+        <a href="{{ url_for('serve_upload', filename=assignment.file_path) }}" target="_blank">Download</a>
+    </div>
+    {% endif %}
+</div>
+
+<form class="card form-card" method="POST" action="{{ url_for('student_submit', assignment_id=assignment.id) }}" enctype="multipart/form-data">
+    <div class="form-group">
+        <label>Upload Your Submission</label>
+        <input type="file" name="file" required accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.zip,.rar">
+        <p class="form-hint">Supported: PDF, DOC, DOCX, TXT, PNG, JPG, ZIP, RAR</p>
+    </div>
+    <button type="submit" class="btn btn-primary">Submit Assignment</button>
+</form>
+{% endif %}
+{% endblock %}

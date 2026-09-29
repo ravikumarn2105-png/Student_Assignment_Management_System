@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My Dashboard</h1>
+    <span class="auto-refresh-badge" title="Auto-refreshes every 30 seconds">
+        <span class="refresh-dot"></span> Auto-refresh
+    </span>
+</div>
+
+<div class="stats-grid" id="stats-grid">
+    <div class="stat-card stat-blue">
+        <div class="stat-icon">T</div>
+        <div class="stat-value" data-stat="total">{{ stats.total }}</div>
+        <div class="stat-label">Total Assignments</div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-icon">S</div>
+        <div class="stat-value" data-stat="submitted">{{ stats.submitted }}</div>
+        <div class="stat-label">Submitted</div>
+    </div>
+    <div class="stat-card stat-amber">
+        <div class="stat-icon">P</div>
+        <div class="stat-value" data-stat="pending">{{ stats.pending }}</div>
+        <div class="stat-label">Pending</div>
+    </div>
+    <div class="stat-card stat-purple">
+        <div class="stat-icon">E</div>
+        <div class="stat-value" data-stat="evaluated">{{ stats.evaluated }}</div>
+        <div class="stat-label">Evaluated</div>
+    </div>
+</div>
+
+<div class="section">
+    <h2>Upcoming Deadlines</h2>
+    <div class="table-wrapper card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Assignment</th>
+                    <th>Course</th>
+                    <th>Due Date</th>
+                    <th>Days Left</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in upcoming %}
+                <tr>
+                    <td>{{ u.title }}</td>
+                    <td>{{ u.course_name }}</td>
+                    <td>{{ u.due_date|fmt_date }}</td>
+                    <td>
+                        {% set days = (u.due_date | fmt_date) %}
+                        {% if u.due_date %}
+                            {% set due_date_obj = u.due_date %}
+                            {% set due_obj = now.strptime(u.due_date, '%Y-%m-%d') %}
+                            <span class="badge {% if (due_obj.date() - now.date()).days < 0 %}badge-danger{% elif (due_obj.date() - now.date()).days <= 3 %}badge-warning{% else %}badge-info{% endif %}">
+                                {{ (due_obj.date() - now.date()).days }} day(s)
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not upcoming %}
+                <tr><td colspan="4" class="text-center text-muted">No upcoming deadlines. You're all caught up!</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="quick-actions">
+    <a href="{{ url_for('student_assignments') }}" class="btn btn-primary">View All Assignments</a>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Submissions{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Submissions for "{{ assignment.title }}"</h1>
+    <a href="{{ url_for('teacher_assignments') }}" class="btn btn-secondary">Back to Assignments</a>
+</div>
+
+<div class="card info-card">
+    <div class="info-row"><strong>Course:</strong> <span>—</span></div>
+    <div class="info-row"><strong>Max Marks:</strong> <span>{{ assignment.max_marks }}</span></div>
+    <div class="info-row"><strong>Due Date:</strong> <span>{{ assignment.due_date|fmt_date }}</span></div>
+    <div class="info-row"><strong>Description:</strong> <span>{{ assignment.description or '—' }}</span></div>
+    {% if assignment.file_path %}
+    <div class="info-row"><strong>Question Paper:</strong>
+        <a href="{{ url_for('serve_upload', filename=assignment.file_path) }}" target="_blank">Download</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="table-wrapper card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Username</th>
+                <th>Submitted</th>
+                <th>File</th>
+                <th>Marks</th>
+                <th>Feedback</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in submissions %}
+            <tr>
+                <td>{{ s.student_name }}</td>
+                <td>{{ s.username }}</td>
+                <td>{{ s.submitted_at|fmt_date }}</td>
+                <td>
+                    <a href="{{ url_for('serve_upload', filename=s.file_path) }}" target="_blank">Download</a>
+                </td>
+                <td>
+                    {% if s.evaluated_at %}
+                        <span class="badge badge-success">{{ s.marks }}/{{ assignment.max_marks }}</span>
+                    {% else %}
+                        <span class="badge badge-warning">Not graded</span>
+                    {% endif %}
+                </td>
+                <td>{{ s.feedback or '—' }}</td>
+                <td>
+                    {% if not s.evaluated_at %}
+                    <button class="btn btn-primary btn-sm"
+                            onclick="document.getElementById('eval-form-{{ s.id }}').classList.toggle('hidden')">
+                        Evaluate
+                    </button>
+                    {% else %}
+                    <button class="btn btn-secondary btn-sm"
+                            onclick="document.getElementById('eval-form-{{ s.id }}').classList.toggle('hidden')">
+                        Update
+                    </button>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr id="eval-form-{{ s.id }}" class="hidden">
+                <td colspan="7">
+                    <form method="POST" action="{{ url_for('teacher_evaluate', submission_id=s.id) }}" class="eval-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Marks (out of {{ assignment.max_marks }})</label>
+                                <input type="number" name="marks" required min="0" max="{{ assignment.max_marks }}"
+                                       step="0.5" value="{{ s.marks or '' }}">
+                            </div>
+                            <div class="form-group" style="flex: 2">
+                                <label>Feedback</label>
+                                <textarea name="feedback" rows="2" placeholder="Feedback for the student">{{ s.feedback or '' }}</textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Save Evaluation</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            {% if not submissions %}
+            <tr><td colspan="7" class="text-center text-muted">No submissions for this assignment yet.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

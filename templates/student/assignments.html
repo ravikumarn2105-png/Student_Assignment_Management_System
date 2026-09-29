@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}My Assignments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My Assignments</h1>
+</div>
+
+<div class="assignment-list">
+    {% for a in assignments %}
+    <div class="card assignment-card status-{{ a.status|lower }}">
+        <div class="assignment-card-header">
+            <div>
+                <h3>{{ a.title }}</h3>
+                <span class="assignment-course">{{ a.course_name }}</span>
+            </div>
+            <span class="badge badge-{{ a.status|lower }}">{{ a.status }}</span>
+        </div>
+        <div class="assignment-card-body">
+            <p class="assignment-desc">{{ a.description or 'No description provided.' }}</p>
+            <div class="assignment-meta">
+                <span><strong>Max Marks:</strong> {{ a.max_marks }}</span>
+                <span><strong>Due Date:</strong> {{ a.due_date|fmt_date }}</span>
+                {% if a.file_path %}
+                <a href="{{ url_for('serve_upload', filename=a.file_path) }}" target="_blank">Download Question Paper</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="assignment-card-footer">
+            {% if a.status == 'Pending' or a.status == 'Overdue' %}
+                <a href="{{ url_for('student_submit', assignment_id=a.id) }}" class="btn btn-primary btn-sm">Submit Assignment</a>
+            {% elif a.status == 'Submitted' or a.status == 'Late' %}
+                <span class="badge badge-info">Submitted — awaiting evaluation</span>
+                <a href="{{ url_for('serve_upload', filename=a.sub_file) }}" target="_blank" class="btn btn-secondary btn-sm">View Submission</a>
+            {% elif a.status == 'Evaluated' %}
+                <a href="{{ url_for('student_result', assignment_id=a.id) }}" class="btn btn-success btn-sm">View Result</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% if not assignments %}
+    <div class="card empty-state">
+        <p>You have no assignments yet. Once you are enrolled in a course and a teacher creates an assignment, it will appear here.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Result{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Result: {{ submission.title }}</h1>
+    <a href="{{ url_for('student_assignments') }}" class="btn btn-secondary">Back</a>
+</div>
+
+<div class="result-card card">
+    <div class="result-score">
+        <span class="result-marks">{{ submission.marks }}</span>
+        <span class="result-max">/ {{ submission.max_marks }}</span>
+    </div>
+    <div class="result-status">
+        <span class="badge badge-success">Evaluated</span>
+    </div>
+    <div class="result-details">
+        <div class="info-row"><strong>Assignment:</strong> <span>{{ submission.title }}</span></div>
+        <div class="info-row"><strong>Due Date:</strong> <span>{{ submission.due_date|fmt_date }}</span></div>
+        <div class="info-row"><strong>Submitted:</strong> <span>{{ submission.submitted_at|fmt_date }}</span></div>
+        <div class="info-row"><strong>Evaluated:</strong> <span>{{ submission.evaluated_at|fmt_date }}</span></div>
+        <div class="info-row"><strong>Your File:</strong>
+            <a href="{{ url_for('serve_upload', filename=submission.file_path) }}" target="_blank">Download</a>
+        </div>
+    </div>
+    <div class="result-feedback">
+        <h3>Teacher Feedback</h3>
+        <p>{{ submission.feedback or 'No feedback provided.' }}</p>
+    </div>
+</div>
+{% endblock %}

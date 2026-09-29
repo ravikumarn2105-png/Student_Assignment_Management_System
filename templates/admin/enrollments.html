@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Enrollments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Student Enrollments</h1>
+    <button class="btn btn-primary" onclick="document.getElementById('add-enroll-form').classList.toggle('hidden')">Enroll Student</button>
+</div>
+
+<form id="add-enroll-form" class="hidden card form-card" method="POST" action="{{ url_for('admin_add_enrollment') }}">
+    <h2>Enroll Student in Course</h2>
+    <div class="form-row">
+        <div class="form-group">
+            <label>Student</label>
+            <select name="student_id" required>
+                <option value="">Select student...</option>
+                {% for s in students %}
+                <option value="{{ s.id }}">{{ s.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Course</label>
+            <select name="course_id" required>
+                <option value="">Select course...</option>
+                {% for c in courses %}
+                <option value="{{ c.id }}">{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Enroll</button>
+</form>
+
+<div class="table-wrapper card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Username</th>
+                <th>Course</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in enrollments %}
+            <tr>
+                <td>{{ e.student_name }}</td>
+                <td>{{ e.username }}</td>
+                <td>{{ e.course_name }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('admin_delete_enrollment', enrollment_id=e.id) }}"
+                          onsubmit="return confirm('Remove enrollment for {{ e.student_name }} from {{ e.course_name }}?')">
+                        <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            {% if not enrollments %}
+            <tr><td colspan="4" class="text-center text-muted">No enrollments yet.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

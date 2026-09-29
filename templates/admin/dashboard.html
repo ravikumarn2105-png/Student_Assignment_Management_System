@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Admin Dashboard</h1>
+    <span class="auto-refresh-badge" title="Auto-refreshes every 30 seconds">
+        <span class="refresh-dot"></span> Auto-refresh
+    </span>
+</div>
+
+<div class="stats-grid" id="stats-grid">
+    <div class="stat-card stat-blue">
+        <div class="stat-icon">T</div>
+        <div class="stat-value" data-stat="teachers">{{ stats.teachers }}</div>
+        <div class="stat-label">Teachers</div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-icon">S</div>
+        <div class="stat-value" data-stat="students">{{ stats.students }}</div>
+        <div class="stat-label">Students</div>
+    </div>
+    <div class="stat-card stat-amber">
+        <div class="stat-icon">C</div>
+        <div class="stat-value" data-stat="courses">{{ stats.courses }}</div>
+        <div class="stat-label">Courses</div>
+    </div>
+    <div class="stat-card stat-purple">
+        <div class="stat-icon">A</div>
+        <div class="stat-value" data-stat="assignments">{{ stats.assignments }}</div>
+        <div class="stat-label">Assignments</div>
+    </div>
+    <div class="stat-card stat-teal">
+        <div class="stat-icon">U</div>
+        <div class="stat-value">{{ stats.submissions }}</div>
+        <div class="stat-label">Submissions</div>
+    </div>
+</div>
+
+<div class="quick-actions">
+    <h2>Quick Actions</h2>
+    <div class="action-grid">
+        <a href="{{ url_for('admin_users') }}" class="action-card">
+            <span class="action-title">Manage Users</span>
+            <span class="action-desc">Add or remove teachers and students</span>
+        </a>
+        <a href="{{ url_for('admin_courses') }}" class="action-card">
+            <span class="action-title">Manage Courses</span>
+            <span class="action-desc">Create courses and assign teachers</span>
+        </a>
+        <a href="{{ url_for('admin_enrollments') }}" class="action-card">
+            <span class="action-title">Enrollments</span>
+            <span class="action-desc">Enroll students in courses</span>
+        </a>
+    </div>
+</div>
+{% endblock %}

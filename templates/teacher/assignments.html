@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My Assignments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My Assignments</h1>
+    <a href="{{ url_for('teacher_create_assignment') }}" class="btn btn-primary">Create Assignment</a>
+</div>
+
+<div class="table-wrapper card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Course</th>
+                <th>Max Marks</th>
+                <th>Due Date</th>
+                <th>Submissions</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in assignments %}
+            <tr>
+                <td><strong>{{ a.title }}</strong></td>
+                <td>{{ a.course_name or '—' }}</td>
+                <td>{{ a.max_marks }}</td>
+                <td>{{ a.due_date|fmt_date }}</td>
+                <td>
+                    <a href="{{ url_for('teacher_submissions', assignment_id=a.id) }}" class="badge badge-info">
+                        {{ a.submission_count }} submission(s)
+                    </a>
+                </td>
+                <td>
+                    <a href="{{ url_for('teacher_submissions', assignment_id=a.id) }}" class="btn btn-secondary btn-sm">View</a>
+                    <form method="POST" action="{{ url_for('teacher_delete_assignment', assignment_id=a.id) }}"
+                          onsubmit="return confirm('Delete assignment {{ a.title }}? All submissions will be removed.')"
+                          style="display:inline">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            {% if not assignments %}
+            <tr><td colspan="6" class="text-center text-muted">No assignments yet. Click "Create Assignment" to add one.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
